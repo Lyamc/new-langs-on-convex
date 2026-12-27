@@ -1,0 +1,18 @@
+{
+  "zerolang": { "cleanNs": 592, "view10kNs": 32031, "left10kNs": 427 },
+  "blood": { "cleanNs": 598, "view10kNs": 46094, "left10kNs": 8740 },
+  "rust": { "cleanNs": 574, "view10kNs": 50391, "left10kNs": 6738 },
+  "kovapl": { "cleanNs": 240, "view10kNs": 65901, "left10kNs": 9687 },
+  "metal": { "cleanNs": 995, "view10kNs": 75781, "left10kNs": 3638 },
+  "typescript": { "cleanNs": 812, "view10kNs": 85156, "left10kNs": 36719 },
+  "ultra": { "cleanNs": 824, "view10kNs": 145312, "left10kNs": 25586 },
+  "bend": { "cleanNs": 75, "view10kNs": 11594, "left10kNs": 4045 },
+  "goose": { "cleanNs": 47, "view10kNs": 12683, "left10kNs": 642 },
+  "kova": { "cleanNs": 47, "view10kNs": 13015, "left10kNs": 5061 },
+  "c": { "cleanNs": 41, "view10kNs": 13149, "left10kNs": 6350 },
+  "mk": { "cleanNs": 46, "view10kNs": 19278, "left10kNs": 3045 },
+  "lean": { "cleanNs": 345, "view10kNs": 98529, "left10kNs": 22742 },
+  "truss": { "cleanNs": 805, "view10kNs": 220156, "left10kNs": 16089 },
+  "ship": { "cleanNs": 172, "view10kNs": 566464, "left10kNs": 35232 },
+  "alang": { "cleanNs": 51562, "view10kNs": 36292782, "left10kNs": 975 }
+}

@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { LANGS, type Lang } from "./data/languages";
+import fallbackBench from "./data/fallbackBench.json";
 import playground from "./data/rattle.json";
 import { Race } from "./Race";
 import { excerpt, useSource } from "./SourceView";
@@ -18,7 +19,9 @@ const METRICS: { value: Metric; label: string; about: string }[] = [
   { value: "lines", label: "Lines", about: "Lines of source for the todo core, without blanks or comments." },
 ];
 const fmt = (m: Metric, n: number) => (m === "size" ? bytes(n) : m === "lines" ? `${n}` : m === "buildMs" ? ns(n * 1e6) : ns(n));
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+const word = (n: number) => WORDS[n] ?? String(n);
+const FALLBACK = fallbackBench as Record<string, Partial<Record<"view10kNs" | "left10kNs" | "cleanNs", number>>>;
 const MISSING: Partial<Record<Metric, string>> = {
   size: "TypeScript ships inside the app bundle.",
   buildMs: "Ship and Metal build on Linux. TypeScript has no build.",
@@ -40,7 +43,7 @@ function Results() {
   const [metric, setMetric] = useParam<Metric>("by", METRICS.map((m) => m.value), "view10kNs");
   const live = useQuery(api.bench.latest);
   const onConvex = metric !== "size" && metric !== "buildMs" && metric !== "lines";
-  const value = (l: Lang) => (onConvex ? live?.find((r) => r.lang === l.id)?.[metric] || undefined : l[metric]);
+  const value = (l: Lang) => (onConvex ? live?.find((r) => r.lang === l.id)?.[metric] ?? FALLBACK[l.id]?.[metric] : l[metric]);
   const rows = RUNNING.map((l) => ({ l, n: value(l) })).sort((a, b) => (a.n ?? Infinity) - (b.n ?? Infinity));
   const known = rows.flatMap((r) => r.n ?? []);
   const min = Math.min(...known), max = Math.max(...known);
@@ -52,7 +55,7 @@ function Results() {
         { title: "Inside a mutation", about: "These move by up to about 25% between runs.", rows: rows.filter((r) => r.l.run === "mutation") },
         { title: "Inside an action", about: "These are rough. The same program moved up to 5x.", rows: rows.filter((r) => r.l.run === "action") },
       ]
-    : [{ title: `First ${WORDS[HALF]}`, about: `Ranked across all ${WORDS[RUNNING.length]}.`, rows: rows.slice(0, HALF) }, { title: `The other ${WORDS[RUNNING.length - HALF]}`, about: MISSING[metric] ?? `Same scale as the first ${WORDS[HALF]}.`, rows: rows.slice(HALF) }];
+    : [{ title: `First ${word(HALF)}`, about: `Ranked across all ${word(RUNNING.length)}.`, rows: rows.slice(0, HALF) }, { title: `The other ${word(RUNNING.length - HALF)}`, about: MISSING[metric] ?? `Same scale as the first ${word(HALF)}.`, rows: rows.slice(HALF) }];
   return (
     <section id="results" aria-labelledby="results-h">
       <div className="sectionhead">
@@ -88,8 +91,8 @@ function Results() {
         {UNITS[metric]} {onConvex ? "2x means twice the time of the best in its group." : metric === "buildMs" ? "2x means twice the time of the best." : "2x means twice as much as the best."}
       </p>
       <p className="about">
-        {onConvex && <>Compare within a group, not across: the two groups ran on different Convex machines. Between sessions Mk sorted in 19 to 91&nbsp;µs, and Ship in 112 to 585&nbsp;µs. </>}
-        All {WORDS[RUNNING.length]} apps passed the same 435 checks. <a href="#rattle">See how Rattle did in the playground.</a>
+        {onConvex && <>Compare within a group, not across: the two groups ran on different machines. Languages not yet timed on a live Convex deployment show local x86-64 measurements. </>}
+        All {word(RUNNING.length)} apps passed the same 435 checks. <a href="#rattle">See how Rattle did in the playground.</a>
       </p>
     </section>
   );
@@ -102,7 +105,7 @@ function Languages() {
   const code = excerpt(source, l.peek ?? [1, 1]);
   return (
     <section id="apps" aria-labelledby="apps-h">
-      <h2 id="apps-h">Same function, {WORDS[RUNNING.length] ?? RUNNING.length} languages</h2>
+      <h2 id="apps-h">Same function, {word(RUNNING.length)} languages</h2>
       <p className="about">This one counts the todos you haven’t finished. Pick a language, read it, then open its app.</p>
       <div className="explorer">
         <div className="picker" role="group" aria-label="Language">
