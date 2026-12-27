@@ -1,0 +1,85 @@
+// The todo core in Kova (kova-pl), compiled to WebAssembly.
+package todo
+
+fn is_space(b: u8) -> bool {
+    return b == 32 || b == 9 || b == 10 || b == 13
+}
+
+pub fn clean(ptr: u32, len: u32, out: u32) -> u32 {
+    let mut n: u32 = 0
+    let mut gap: bool = false
+    let mut i: u32 = 0
+    while i < len {
+        let b: u8 = unsafe { ptr_load[u8](builtin.lossy_to[usize](ptr + i), 0) }
+        if is_space(b) {
+            gap = n > 0
+        } else {
+            if gap {
+                unsafe { ptr_store[u8](builtin.lossy_to[usize](out + n), 0, 32) }
+                n = n + 1
+                gap = false
+            }
+            unsafe { ptr_store[u8](builtin.lossy_to[usize](out + n), 0, b) }
+            n = n + 1
+        }
+        i = i + 1
+    }
+    if n <= 120 {
+        return n
+    }
+    let mut cut: u32 = 120
+    while cut > 0 {
+        let b: u8 = unsafe { ptr_load[u8](builtin.lossy_to[usize](out + cut), 0) }
+        if (b & 192) != 128 {
+            break
+        }
+        cut = cut - 1
+    }
+    if cut > 0 {
+        let prev: u8 = unsafe { ptr_load[u8](builtin.lossy_to[usize](out + cut - 1), 0) }
+        if prev == 32 {
+            cut = cut - 1
+        }
+    }
+    return cut
+}
+
+pub fn view(ptr: u32, len: u32, filter: u32, out: u32) -> u32 {
+    let mut n: u32 = 0
+    if filter != 2 {
+        let mut i: u32 = 0
+        while i < len {
+            let b: u8 = unsafe { ptr_load[u8](builtin.lossy_to[usize](ptr + i), 0) }
+            if b == 48 {
+                unsafe { ptr_store[u32](builtin.lossy_to[usize](out + n * 4), 0, i) }
+                n = n + 1
+            }
+            i = i + 1
+        }
+    }
+    if filter != 1 {
+        let mut i: u32 = 0
+        while i < len {
+            let b: u8 = unsafe { ptr_load[u8](builtin.lossy_to[usize](ptr + i), 0) }
+            if b == 49 {
+                unsafe { ptr_store[u32](builtin.lossy_to[usize](out + n * 4), 0, i) }
+                n = n + 1
+            }
+            i = i + 1
+        }
+    }
+    return n
+}
+
+pub fn left(ptr: u32, len: u32) -> u32 {
+    let mut n: u32 = 0
+    let mut i: u32 = 0
+    while i < len {
+        let b: u8 = unsafe { ptr_load[u8](builtin.lossy_to[usize](ptr + i), 0) }
+        if b == 48 {
+            n = n + 1
+        }
+        i = i + 1
+    }
+    return n
+}

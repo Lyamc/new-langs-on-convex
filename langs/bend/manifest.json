@@ -1,0 +1,7 @@
+{
+  "id": "bend",
+  "version": "2.0.41",
+  "kind": "native",
+  "artifact": "dist/todo-aarch64-linux",
+  "notes": "Bend 2.0.41 compiled to C, then compiled to static ARM64 Linux (zig cc musl -O3) and x86-64 Linux (clang -O3)."
+}

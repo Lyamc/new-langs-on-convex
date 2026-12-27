@@ -1,0 +1,65 @@
+// The todo core in Kova.
+
+fn is_space(b: u8) bool {
+    return b == 0x20 || b == 0x09 || b == 0x0A || b == 0x0D
+}
+
+pub fn clean(title: []u8, out: mut []u8) usize {
+    var n: usize = 0
+    var gap: bool = false
+    for b in title {
+        if is_space(b) {
+            gap = n > 0
+            continue
+        }
+        if gap {
+            out[n] = 0x20
+            n += 1
+            gap = false
+        }
+        out[n] = b
+        n += 1
+    }
+    if n <= 120 {
+        return n
+    }
+    var cut: usize = 120
+    for cut > 0 && (out[cut] & 0xC0) == 0x80 {
+        cut -= 1
+    }
+    if cut > 0 && out[cut - 1] == 0x20 {
+        cut -= 1
+    }
+    return cut
+}
+
+pub fn view(flags: []u8, filter: u32, out: mut []u32) usize {
+    var n: usize = 0
+    if filter != 2 {
+        for i in 0..<flags.len() {
+            if flags[i] == 0x30 {
+                out[n] = u32(i)
+                n += 1
+            }
+        }
+    }
+    if filter != 1 {
+        for i in 0..<flags.len() {
+            if flags[i] == 0x31 {
+                out[n] = u32(i)
+                n += 1
+            }
+        }
+    }
+    return n
+}
+
+pub fn left(flags: []u8) u32 {
+    var n: u32 = 0
+    for b in flags {
+        if b == 0x30 {
+            n += 1
+        }
+    }
+    return n
+}

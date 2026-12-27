@@ -1,0 +1,125 @@
+// Native ABI: read all of stdin, the first byte picks the function.
+import std
+import std::fs
+import std::stdout
+import std::time
+
+fn push_u32_le(out: mut List<u8>, v: u32) {
+    out->push(u8(v & 0xFF))
+    out->push(u8((v >> 8) & 0xFF))
+    out->push(u8((v >> 16) & 0xFF))
+    out->push(u8((v >> 24) & 0xFF))
+}
+
+fn read_all_stdin(io: std::Io) List<u8>!std::IoError {
+    var reader = fs::FileReader.stdin(io)
+    var acc = List<u8>.new()
+    var chunk = List<u8>.filled(65536, 0)
+    for let got = try reader->read(mut chunk, io) {
+        for b in got {
+            acc->push(b)
+        }
+    }
+    return acc
+}
+
+fn measure(kind: u8, data: []u8, io: std::Io) i64!std::IoError {
+    var buf_u8 = List<u8>.filled(data.len() + 128, 0)
+    var buf_u32 = List<u32>.filled(data.len() + 1, 0)
+    var sink: usize = 0
+    var calls: i64 = 0
+    let start: std::Instant = time::monotonic(io)
+    for (time::monotonic(io) - start) < 60ms {
+        if kind == 0x31 {
+            sink += clean(data, mut buf_u8)
+        } else if kind == 0x32 {
+            sink += view(data, 0, mut buf_u32)
+        } else {
+            sink += usize(left(data))
+        }
+        calls += 1
+    }
+    var per: i64 = calls / 8
+    if per < 1 {
+        per = 1
+    }
+
+    var samples = List<i64>.filled(31, 0)
+    for s in 0..<31 {
+        let t0: std::Instant = time::monotonic(io)
+        for _ in 0..<usize(per) {
+            if kind == 0x31 {
+                sink += clean(data, mut buf_u8)
+            } else if kind == 0x32 {
+                sink += view(data, 0, mut buf_u32)
+            } else {
+                sink += usize(left(data))
+            }
+        }
+        samples[s] = (time::monotonic(io) - t0) / 1ns
+    }
+    if sink == 0xFFFFFFFFFFFFFFFF {
+        try stdout::print("x", io)
+    }
+    for i in 1..<31 {
+        let key: i64 = samples[i]
+        var j: usize = i
+        for j > 0 && samples[j - 1] > key {
+            samples[j] = samples[j - 1]
+            j -= 1
+        }
+        samples[j] = key
+    }
+    return (samples[15] + per / 2) / per
+}
+
+fn main(io: std::Io) !std::IoError {
+    let input: List<u8> = try read_all_stdin(io)
+    if input.len() == 0 {
+        return
+    }
+    let cmd: u8 = input[0]
+    let rest: []u8 = input[1..]
+    var out_w = fs::FileWriter.stdout(io)
+    if cmd == 0x43 {
+        var out = List<u8>.filled(rest.len() + 16, 0)
+        let n: usize = clean(rest, mut out)
+        if n > 0 {
+            try out_w->write(out[..<n], io)
+        }
+    } else if cmd == 0x56 {
+        if rest.len() == 0 {
+            return
+        }
+        let filter = u32(rest[0] - 0x30)
+        let flags: []u8 = rest[1..]
+        var idxs = List<u32>.filled(flags.len() + 1, 0)
+        let n: usize = view(flags, filter, mut idxs)
+        var out = List<u8>.new()
+        out->reserve(n * 4)
+        for i in 0..<n {
+            push_u32_le(mut out, idxs[i])
+        }
+        if out.len() > 0 {
+            try out_w->write(out, io)
+        }
+    } else if cmd == 0x4C {
+        let n: u32 = left(rest)
+        var out = List<u8>.new()
+        push_u32_le(mut out, n)
+        try out_w->write(out, io)
+    } else if cmd == 0x42 {
+        if rest.len() == 0 {
+            return
+        }
+        let kind: u8 = rest[0]
+        let bench_title = "  Ship   the \t benchmark  before  the café ☕ closes  "
+        let ns: i64
+        if kind == 0x31 {
+            ns = try measure(kind, bench_title.bytes(), io)
+        } else {
+            ns = try measure(kind, rest[1..], io)
+        }
+        try stdout::print("${ns}\n", io)
+    }
+}

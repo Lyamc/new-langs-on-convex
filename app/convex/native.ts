@@ -98,6 +98,20 @@ export const act = action({
   },
 });
 
+// Public lightweight race helper: sorts the 10,000-todo benchmark list in-process and returns ns.
+export const race = action({
+  args: { lang: v.string() },
+  returns: v.number(),
+  handler: async (_ctx, { lang }): Promise<number> => {
+    if (!Object.hasOwn(bins, lang)) throw new ConvexError("UNKNOWN_LANGUAGE");
+    const { flags } = await import("./lib/cases");
+    const big = Buffer.from(flags(10000, 1));
+    const ns = Number((await run(lang, "B2", big)).toString().trim());
+    if (!Number.isFinite(ns) || ns <= 0) throw new ConvexError("BAD_TIMING");
+    return ns;
+  },
+});
+
 // npx convex run native:bench '{"lang":"mk"}'
 export const bench = internalAction({
   args: { lang: v.string() },

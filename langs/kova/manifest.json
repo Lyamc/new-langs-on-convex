@@ -1,0 +1,7 @@
+{
+  "id": "kova",
+  "version": "0.2.0",
+  "kind": "native",
+  "artifact": "dist/todo-aarch64-linux",
+  "notes": "Kova 0.2.0 release build, cross-compiled directly with --target=linux-arm64 (and native linux-x86_64)."
+}

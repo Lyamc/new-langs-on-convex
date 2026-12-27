@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 const run = promisify(execFile), cwd = new URL("../app/", import.meta.url);
 const prod = process.argv.includes("--prod") ? ["--prod"] : [], rounds = Number(process.argv.find((a) => /^\d+$/.test(a)) ?? 7);
 const convex = async (fn, args) => JSON.parse((await run("npx", ["convex", "run", ...prod, fn, JSON.stringify(args)], { cwd })).stdout || "null");
-const langs = ["mk", "truss", "ship", "alang"], got = Object.fromEntries(langs.map((l) => [l, []]));
+const langs = ["mk", "truss", "ship", "alang", "bend", "goose", "kova", "c", "lean"], got = Object.fromEntries(langs.map((l) => [l, []]));
 for (let i = 0; i < rounds; i++) for (const lang of langs) {
   try { got[lang].push(await convex("native:bench", { lang })); } catch (e) { console.log("failed", lang, e.message.split("\n")[1]); }
 }

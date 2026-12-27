@@ -1,0 +1,7 @@
+{
+  "id": "lean",
+  "version": "4.37.1",
+  "kind": "native",
+  "artifact": "dist/todo-aarch64-linux",
+  "notes": "Lean 4.37.1 compiled to C and linked with Lean's static runtime (libInit.a, libleanrt.a, libgmp.a, libuv.a, libc++.a) for x86-64 and ARM64 Linux."
+}

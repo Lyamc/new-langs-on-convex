@@ -1,0 +1,7 @@
+{
+  "id": "c",
+  "version": "0.4.26",
+  "kind": "native",
+  "artifact": "dist/todo-aarch64-linux",
+  "notes": "C23 compiled with FTLC 0.4.26 (-O3). Static x86-64 and ARM64 Linux executables."
+}

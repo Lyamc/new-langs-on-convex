@@ -42,7 +42,7 @@ const same = " x \t y ";
 for (const lang of ["typescript", "rust", "zerolang", "blood", "ultra", "metal"]) {
   const k = key(); const t = (await add(k, same, lang)).title; ok(`${lang} saves a todo`, t === "x y" && (await list(k, lang)).todos[0]?.title === "x y", t);
 }
-await Promise.all(["mk", "truss", "alang", "ship"].map(async (lang) => {
+await Promise.all(["mk", "truss", "alang", "ship", "bend", "goose", "kova", "c", "lean"].map(async (lang) => {
   const k = key(); const r = await c.action("native:act", { key: k, lang, op: { kind: "add", title: same } }); const got = await list(k, lang);
   ok(`${lang} saves a todo`, r.title === "x y" && got.todos[0]?.title === "x y" && got.left === 1, got);
 }));

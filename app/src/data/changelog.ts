@@ -12,6 +12,16 @@ export type Change = {
 
 export const CHANGES: { day: string; changes: Change[] }[] = [
   {
+    day: "2026-12-26",
+    changes: [
+      {
+        kind: "Tested", title: "Bend, Goose, Kova, C (FTLC) and Lean 4 passed all 435 cases",
+        langs: ["bend", "goose", "kova", "c", "lean"],
+        text: "All five run as ARM64 Linux programs in Convex actions and passed all 435 shared cases on both x86-64 and ARM64 Linux (verified under qemu-aarch64). Bend, Goose, Kova and C (FTLC) ship as static binaries; Lean 4 links its static runtime against glibc.",
+      },
+    ],
+  },
+  {
     day: "2026-12-24",
     changes: [
       {

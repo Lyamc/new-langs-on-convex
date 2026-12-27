@@ -1,0 +1,9 @@
+{
+  "id": "kova-pl",
+  "version": "0.5.0-nightly.202612242142",
+  "kind": "wasm",
+  "artifact": "dist/todo.wasm",
+  "inPtr": 1048576,
+  "outPtr": 1310720,
+  "notes": "Kova (kova-pl/kova 0.5.0 stage1 self-hosted) compiled directly to wasm32-unknown-unknown (--release --wasm-bridge=none), linked with a 5-line trap/export shim. 0 imports."
+}

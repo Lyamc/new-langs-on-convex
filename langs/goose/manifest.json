@@ -1,0 +1,7 @@
+{
+  "id": "goose",
+  "version": "v2026.6",
+  "kind": "native",
+  "artifact": "dist/todo-aarch64-linux",
+  "notes": "Goose v2026.6 (-O2 --standalone C output), compiled to static ARM64 Linux (zig cc musl -O3) and x86-64 Linux (gcc -O3)."
+}
