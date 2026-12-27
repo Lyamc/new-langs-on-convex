@@ -3,10 +3,12 @@ import { flushSync } from "react-dom";
 import { go } from "./main";
 import type { Lang } from "./data/languages";
 
+const asset = (p: string) => `${import.meta.env.BASE_URL}${p.replace(/^\//, "")}`;
+
 export function Link({ to, ...rest }: { to: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
     <a
-      href={to}
+      href={to.startsWith("/") ? asset(to) : to}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
         e.preventDefault();
@@ -24,7 +26,7 @@ export function Out({ href, children, className }: { href: string; children: Rea
 export function Mark({ lang, size = 36 }: { lang: Lang; size?: number }) {
   return (
     <span className="mark" style={{ width: size, height: size }}>
-      {lang.logo ? <img src={lang.logo} alt="" width={size} height={size} /> : <span aria-hidden style={{ fontSize: size * 0.42 }}>{lang.name.slice(0, 2)}</span>}
+      {lang.logo ? <img src={asset(lang.logo)} alt="" width={size} height={size} /> : <span aria-hidden style={{ fontSize: size * 0.42 }}>{lang.name.slice(0, 2)}</span>}
     </span>
   );
 }

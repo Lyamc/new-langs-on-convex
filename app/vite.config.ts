@@ -22,7 +22,9 @@ const siteUrl = (): Plugin => {
   let site = "";
   return {
     name: "site-url",
-    configResolved(c) { site = String(c.env.VITE_CONVEX_URL ?? "").replace(/\.cloud\/?$/, ".site"); },
+    configResolved(c) {
+      site = String(c.env.VITE_SITE_URL || c.env.VITE_CONVEX_URL || "https://lyamc.github.io/new-langs-on-convex").replace(/\.cloud\/?$/, ".site");
+    },
     transformIndexHtml: {
       order: "pre",
       handler: (html) => ({
@@ -35,6 +37,7 @@ const siteUrl = (): Plugin => {
 };
 
 export default defineConfig({
+  base: process.env.VITE_BASE || "/",
   plugins: [siteUrl(), wasmModules(), react()],
   // Keep light-dark() as written, so the theme switch can set color-scheme.
   build: { target: "esnext", cssTarget: "esnext" },

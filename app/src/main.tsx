@@ -11,11 +11,13 @@ import { applySavedTheme } from "./ui";
 import { LANGS } from "./data/languages";
 
 applySavedTheme();
-const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL || "https://tremendous-rook-16.convex.cloud");
 
 export function go(to: string) {
+  const full = to.startsWith("/") ? `${BASE}${to}` : to;
   const swap = () => {
-    history.pushState(null, "", to);
+    history.pushState(null, "", full || "/");
     dispatchEvent(new PopStateEvent("popstate"));
     scrollTo(0, 0);
   };
@@ -24,10 +26,15 @@ export function go(to: string) {
   else swap();
 }
 
+function stripBase(pathname: string) {
+  if (BASE && pathname.startsWith(BASE)) return pathname.slice(BASE.length) || "/";
+  return pathname;
+}
+
 function App() {
-  const [path, setPath] = useState(location.pathname);
+  const [path, setPath] = useState(() => stripBase(location.pathname));
   useEffect(() => {
-    const on = () => setPath(location.pathname);
+    const on = () => setPath(stripBase(location.pathname));
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
   }, []);
